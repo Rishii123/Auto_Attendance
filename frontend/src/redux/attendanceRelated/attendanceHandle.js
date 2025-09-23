@@ -4,7 +4,7 @@ import axios from "axios";
 export const startAttendanceSession = createAsyncThunk(
   "attendance/startSession",
   async (
-    { classId, subjectId, teacherId, expiresIn = 120 },
+    { classId, subjectId, teacherId, expiresIn = 120, slot },
     { rejectWithValue }
   ) => {
     try {
@@ -17,6 +17,7 @@ export const startAttendanceSession = createAsyncThunk(
         subjectId,
         teacherId,
         expiresIn,
+        slot,
       });
       return res.data;
     } catch (err) {

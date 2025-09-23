@@ -32,6 +32,8 @@ export const groupAttendanceBySubject = (subjectAttendance) => {
         attendanceBySubject[subName].allData.push({
             date: attendance.date,
             status: attendance.status,
+            slotStart: attendance.slotStart,
+            slotEnd: attendance.slotEnd,
         });
     });
     return attendanceBySubject;

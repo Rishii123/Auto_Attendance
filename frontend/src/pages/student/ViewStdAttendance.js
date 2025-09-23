@@ -36,6 +36,7 @@ const ViewStdAttendance = () => {
 
     const [subjectAttendance, setSubjectAttendance] = useState([]);
     const [selectedSection, setSelectedSection] = useState('table');
+    const [filterDate, setFilterDate] = useState(new Date().toISOString().substring(0, 10));
 
     useEffect(() => {
         if (userDetails) {
@@ -69,6 +70,19 @@ const ViewStdAttendance = () => {
                 </Typography>
                 <Table>
                     <TableHead>
+                        <StyledTableRow>
+                            <StyledTableCell colSpan={5}>
+                                <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                                    <Typography variant="subtitle1">Filter by Date:</Typography>
+                                    <input
+                                        type="date"
+                                        value={filterDate}
+                                        onChange={(e) => setFilterDate(e.target.value)}
+                                        style={{ padding: '6px 8px' }}
+                                    />
+                                </Box>
+                            </StyledTableCell>
+                        </StyledTableRow>
                         <StyledTableRow>
                             <StyledTableCell>Subject</StyledTableCell>
                             <StyledTableCell>Present</StyledTableCell>
@@ -105,22 +119,33 @@ const ViewStdAttendance = () => {
                                                     <TableHead>
                                                         <StyledTableRow>
                                                             <StyledTableCell>Date</StyledTableCell>
+                                                            <StyledTableCell>Time Slot</StyledTableCell>
                                                             <StyledTableCell align="right">Status</StyledTableCell>
                                                         </StyledTableRow>
                                                     </TableHead>
                                                     <TableBody>
-                                                        {allData.map((data, index) => {
-                                                            const date = new Date(data.date);
-                                                            const dateString = date.toString() !== "Invalid Date" ? date.toISOString().substring(0, 10) : "Invalid Date";
-                                                            return (
-                                                                <StyledTableRow key={index}>
-                                                                    <StyledTableCell component="th" scope="row">
-                                                                        {dateString}
-                                                                    </StyledTableCell>
-                                                                    <StyledTableCell align="right">{data.status}</StyledTableCell>
-                                                                </StyledTableRow>
-                                                            )
-                                                        })}
+                                                        {allData
+                                                            .filter((data) => {
+                                                                const d = new Date(data.date);
+                                                                const ds = d.toString() !== 'Invalid Date' ? d.toISOString().substring(0, 10) : '';
+                                                                return ds === filterDate;
+                                                            })
+                                                            .map((data, index) => {
+                                                                const date = new Date(data.date);
+                                                                const dateString = date.toString() !== "Invalid Date" ? date.toISOString().substring(0, 10) : "Invalid Date";
+                                                                const slotStr = data.slotStart && data.slotEnd
+                                                                    ? `${new Date(data.slotStart).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${new Date(data.slotEnd).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                                                                    : '-';
+                                                                return (
+                                                                    <StyledTableRow key={index}>
+                                                                        <StyledTableCell component="th" scope="row">
+                                                                            {dateString}
+                                                                        </StyledTableCell>
+                                                                        <StyledTableCell>{slotStr}</StyledTableCell>
+                                                                        <StyledTableCell align="right">{data.status}</StyledTableCell>
+                                                                    </StyledTableRow>
+                                                                )
+                                                            })}
                                                     </TableBody>
                                                 </Table>
                                             </Box>

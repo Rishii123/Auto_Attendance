@@ -23,6 +23,14 @@ const teacherSchema = new mongoose.Schema({
         ref: 'admin',
         required: true,
     },
+    // Support multiple class/subject assignments
+    assignments: [
+      {
+        sclass: { type: mongoose.Schema.Types.ObjectId, ref: 'sclass', required: true },
+        subject: { type: mongoose.Schema.Types.ObjectId, ref: 'subject', required: true },
+      }
+    ],
+    // Keep legacy fields for backward compatibility
     teachSubject: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'subject',
@@ -30,7 +38,6 @@ const teacherSchema = new mongoose.Schema({
     teachSclass: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'sclass',
-        required: true,
     },
     attendance: [{
         date: {
