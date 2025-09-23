@@ -53,10 +53,7 @@ const studentSchema = new mongoose.Schema({
             type: mongoose.Schema.Types.ObjectId,
             ref: 'subject',
             required: true
-        },
-        // store selected time slot for this attendance
-        slotStart: { type: Date },
-        slotEnd: { type: Date }
+        }
     }]
 });
 

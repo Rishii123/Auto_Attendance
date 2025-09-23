@@ -85,49 +85,6 @@ const getTeacherDetail = async (req, res) => {
     }
 }
 
-// New: return all (class, subject) pairs assigned to the teacher based on Subject.teacher
-// Falls back to legacy teachSclass/teachSubject if no Subject.teacher links exist
-const getTeacherAssignments = async (req, res) => {
-    try {
-        const teacherId = req.params.id;
-
-        // Primary source: subjects linked to this teacher
-        const subjects = await Subject.find({ teacher: teacherId })
-            .populate("sclassName", "sclassName")
-            .select("subName sclassName");
-
-        if (subjects && subjects.length > 0) {
-            const assignments = subjects.map((s) => ({
-                classId: s.sclassName?._id,
-                className: s.sclassName?.sclassName,
-                subjectId: s._id,
-                subjectName: s.subName,
-            }));
-            return res.send(assignments);
-        }
-
-        // Fallback: use legacy fields from teacher document
-        const teacher = await Teacher.findById(teacherId)
-            .populate("teachSubject", "subName sclassName")
-            .populate("teachSclass", "sclassName");
-
-        if (teacher?.teachSubject && teacher?.teachSclass) {
-            return res.send([
-                {
-                    classId: teacher.teachSclass._id,
-                    className: teacher.teachSclass.sclassName,
-                    subjectId: teacher.teachSubject._id,
-                    subjectName: teacher.teachSubject.subName,
-                },
-            ]);
-        }
-
-        return res.send([]);
-    } catch (err) {
-        res.status(500).json(err);
-    }
-};
-
 const updateTeacherSubject = async (req, res) => {
     const { teacherId, teachSubject } = req.body;
     try {
@@ -239,7 +196,6 @@ module.exports = {
     teacherLogIn,
     getTeachers,
     getTeacherDetail,
-    getTeacherAssignments,
     updateTeacherSubject,
     deleteTeacher,
     deleteTeachers,

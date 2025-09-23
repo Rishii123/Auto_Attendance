@@ -5,8 +5,7 @@ import {
     getFailed,
     getError,
     postDone,
-    doneSuccess,
-    assignmentsSuccess
+    doneSuccess
 } from './teacherSlice';
 const REACT_APP_BASE_URL = process.env.REACT_APP_BASE_URL || "";
 
@@ -34,17 +33,6 @@ export const getTeacherDetails = (id) => async (dispatch) => {
         if (result.data) {
             dispatch(doneSuccess(result.data));
         }
-    } catch (error) {
-        const message = error?.response?.data?.message || error?.message || 'Request failed';
-        dispatch(getError(message));
-    }
-}
-
-export const getTeacherAssignments = (teacherId) => async (dispatch) => {
-    dispatch(getRequest());
-    try {
-        const res = await axios.get(`${REACT_APP_BASE_URL}/api/TeacherAssignments/${teacherId}`);
-        dispatch(assignmentsSuccess(res.data || []));
     } catch (error) {
         const message = error?.response?.data?.message || error?.message || 'Request failed';
         dispatch(getError(message));
